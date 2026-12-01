@@ -122,12 +122,26 @@ def search():
         kind, discogs_id = direct
         return redirect(url_for('master', master_id=discogs_id) if kind == 'master'
                         else url_for('release', release_id=discogs_id))
+    # Keep one card per master, but also show releases that have no master.
+    # Two searches are needed: type=master excludes orphan releases entirely.
+    results = []
+    failed_searches = 0
     try:
-        data = discogs('/database/search', {'q': query, 'type':'master', 'per_page': 25})
-        results = [r for r in data.get('results',[]) if r.get('id') and r.get('type') == 'master']
+        data = discogs('/database/search', {'q': query, 'type': 'master', 'per_page': 25})
+        results.extend(r for r in data.get('results', [])
+                       if r.get('id') and r.get('type') == 'master')
     except requests.RequestException:
-        flash('Discogs search failed. Check your API token, connection or rate limit.')
-        results=[]
+        failed_searches += 1
+    try:
+        data = discogs('/database/search', {'q': query, 'type': 'release', 'per_page': 100})
+        # 0, None, or an absent master_id means no attached master.
+        results.extend(r for r in data.get('results', [])
+                       if r.get('id') and r.get('type') == 'release'
+                       and str(r.get('master_id') or '0') == '0')
+    except requests.RequestException:
+        failed_searches += 1
+    if failed_searches:
+        flash('Some Discogs results could not be loaded. Check your connection or rate limit.')
     return render_template('search.html', query=query, results=results)
 
 

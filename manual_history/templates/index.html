@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="panel">
-  <h3>Search Discogs Masters</h3>
+  <h3>Search Discogs Albums</h3>
   <form action="{{ url_for('search') }}" class="row">
     <input class="grow" type="text" name="q" required placeholder="Artist, album, or Discogs master/release URL">
     <button>Search Albums</button>
   </form>
-  <p class="muted small">Results show master releases, not individual pressings. You can still paste a specific Discogs release URL. For a single song, use <a href="{{ url_for('song') }}">manual song entry</a>.</p>
+  <p class="muted small">Results show masters and releases without a master, without listing pressings already linked to masters. You can still paste a specific Discogs release URL. For a single song, use <a href="{{ url_for('song') }}">manual song entry</a>.</p>
 </div>
 <div class="panel">
   <h3>Now Playing</h3>

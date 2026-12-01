@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 {% block content %}
-<h3>Master albums matching “{{ query }}”</h3>
+<h3>Albums Matching “{{ query }}”</h3>
 <div class="grid">
 {% for r in results %}
-<a class="panel card" href="{{ url_for('master', master_id=r.id) }}">
+<a class="panel card" href="{{ url_for('master', master_id=r.id) if r.type == 'master' else url_for('release', release_id=r.id) }}">
   {% if r.thumb %}<img alt="" src="{{ r.thumb }}">{% endif %}
   <strong>{{ r.title }}</strong>
-  <p class="muted">{{ r.year or '' }} · Master release</p>
+  <p class="muted">{{ r.year or '' }} · {{ 'Master' if r.type == 'master' else 'Release (No Master)' }}</p>
 </a>
 {% else %}
-<p>No master releases found. You can also paste a Discogs master or release URL into search.</p>
+<p>No matching albums found. You can also paste a Discogs master or release URL into search.</p>
 {% endfor %}
 </div>
 {% endblock %}
